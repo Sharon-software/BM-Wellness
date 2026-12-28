@@ -61,13 +61,26 @@ const individualServices = [
   },
 ];
 
+function BrandLogo() {
+  return (
+    <>
+      <img className="brand-logo-mark" src="/bm-wellness-mark.png" alt="" />
+      <span className="brand-logo-copy">
+        <span className="brand-logo-name">BM Wellness &amp; Support Services</span>
+        <span className="brand-logo-tagline">
+          Empowering lives through psychosocial support
+        </span>
+      </span>
+    </>
+  );
+}
+
 function App() {
   return (
     <>
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="BM Wellness home">
-          <span className="wordmark-mark">bm</span>
-          <span className="wordmark-name">WELLNESS</span>
+          <BrandLogo />
         </a>
         <a className="header-link" href="#options">
           Find your way <span aria-hidden="true">↗</span>
@@ -234,8 +247,7 @@ function App() {
 
       <footer className="site-footer">
         <a className="wordmark footer-wordmark" href="#home">
-          <span className="wordmark-mark">bm</span>
-          <span className="wordmark-name">WELLNESS</span>
+          <BrandLogo />
         </a>
         <span>Thoughtful wellness, for work and for life.</span>
         <span>© {new Date().getFullYear()} BM Wellness</span>

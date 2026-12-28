@@ -27,7 +27,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  color: #f4f7f3;
+  color: #161616;
   background-color: #173a35;
   background-image:
     linear-gradient(
@@ -57,11 +57,6 @@ a {
   color: #f4f7f3;
 }
 
-.site-header .wordmark-mark {
-  border-color: rgba(255, 255, 255, 0.78);
-  color: #f4f7f3;
-}
-
 .site-header .header-link span {
   color: #c1e0d4;
 }
@@ -69,28 +64,39 @@ a {
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  color: #fff;
   text-decoration: none;
 }
 
-.wordmark-mark {
-  width: 35px;
-  height: 35px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--deep-teal);
-  border-radius: 50%;
-  color: var(--deep-teal);
-  font-family: var(--serif);
-  font-size: 19px;
-  font-style: italic;
-  line-height: 1;
+.brand-logo-mark {
+  display: block;
+  width: 48px;
+  height: auto;
+  flex: 0 0 auto;
 }
 
-.wordmark-name {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+.brand-logo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #fff;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.brand-logo-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.brand-logo-tagline {
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 .header-link,
@@ -214,7 +220,7 @@ h2 em {
   align-self: center;
   overflow: hidden;
   border-radius: 48% 48% 4px 4px;
-  background: #e6eee6;
+  background: #dce5dd;
 }
 
 .art-sun {
@@ -700,16 +706,8 @@ h2 em {
   font-size: 9px;
 }
 
-.footer-wordmark .wordmark-mark {
-  width: 30px;
-  height: 30px;
-  border-color: rgba(255, 255, 255, 0.78);
-  color: #c1e0d4;
-  font-size: 16px;
-}
-
-.footer-wordmark .wordmark-name {
-  font-size: 8px;
+.footer-wordmark .brand-logo-mark {
+  width: 42px;
 }
 
 @media (min-width: 1450px) {
@@ -725,6 +723,14 @@ h2 em {
   .site-header {
     height: 68px;
     padding: 0 6%;
+  }
+
+  .brand-logo-mark {
+    width: 42px;
+  }
+
+  .brand-logo-name {
+    font-size: 14px;
   }
 
   .hero {
@@ -801,7 +807,27 @@ h2 em {
 
 @media (max-width: 560px) {
   .site-header {
-    height: 64px;
+    height: auto;
+    min-height: 64px;
+    gap: 12px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .site-header .wordmark {
+    max-width: 100%;
+  }
+
+  .site-header .brand-logo-mark {
+    width: 38px;
+  }
+
+  .site-header .brand-logo-name {
+    font-size: 13px;
+  }
+
+  .site-header .brand-logo-tagline {
+    font-size: 8px;
   }
 
   .header-link {
@@ -959,6 +985,10 @@ h2 em {
     flex-wrap: wrap;
     justify-content: space-between;
     padding: 17px 7%;
+  }
+
+  .footer-wordmark .brand-logo-mark {
+    width: 38px;
   }
 
   .site-footer > span:nth-child(2) {
