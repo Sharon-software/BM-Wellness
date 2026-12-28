@@ -1,0 +1,251 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "./styles.css";
+
+const therapistWhatsApp = "27722184787";
+
+function whatsappLink(message) {
+  return `https://wa.me/${therapistWhatsApp}?text=${encodeURIComponent(message)}`;
+}
+
+function WhatsAppIcon({ className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 32 32"
+      fill="currentColor"
+    >
+      <path d="M16.04 3.2A12.69 12.69 0 0 0 5.2 22.49L3.5 28.7l6.36-1.67A12.68 12.68 0 1 0 16.04 3.2Zm0 23.2c-1.9 0-3.77-.5-5.4-1.46l-.39-.23-3.77.99 1.01-3.67-.25-.39a10.46 10.46 0 1 1 8.8 4.76Zm5.74-7.84c-.31-.15-1.83-.9-2.11-1-.28-.11-.49-.16-.7.16-.21.31-.8 1-.98 1.2-.18.21-.36.24-.67.08-.31-.15-1.31-.48-2.5-1.52-.93-.82-1.56-1.83-1.74-2.14-.18-.31-.02-.48.14-.63.14-.13.31-.36.46-.54.16-.18.21-.31.31-.52.11-.21.06-.39-.02-.54-.08-.16-.7-1.69-.96-2.31-.25-.6-.51-.52-.7-.53h-.59c-.2 0-.54.08-.82.39-.28.31-1.08 1.05-1.08 2.58 0 1.52 1.11 2.99 1.26 3.19.16.21 2.18 3.33 5.28 4.67.74.32 1.31.52 1.75.66.74.23 1.41.2 1.94.12.59-.09 1.83-.75 2.08-1.47.26-.72.26-1.34.18-1.47-.08-.13-.28-.21-.59-.36Z" />
+    </svg>
+  );
+}
+
+const packages = [
+  {
+    number: "01",
+    name: "Starter",
+    description: "A thoughtful first step towards a more well workplace.",
+    inclusion: "Package inclusions shared on enquiry",
+    price: "Price on request",
+  },
+  {
+    number: "02",
+    name: "Team",
+    description: "A little more support, shaped around your people.",
+    inclusion: "Package inclusions shared on enquiry",
+    price: "Price on request",
+    featured: true,
+  },
+  {
+    number: "03",
+    name: "Company",
+    description: "A custom programme designed around your company.",
+    inclusion: "A tailored programme for your workplace",
+    price: "Price on request",
+  },
+];
+
+const individualServices = [
+  {
+    name: "Service 1",
+    description: "One-to-one support shaped around what you need today.",
+  },
+  {
+    name: "Service 2",
+    description: "Practical tools for bringing more balance into everyday life.",
+  },
+  {
+    name: "Service 3",
+    description: "A personal space to pause, reflect and reconnect with yourself.",
+  },
+];
+
+function App() {
+  return (
+    <>
+      <header className="site-header">
+        <a className="wordmark" href="#home" aria-label="BM Wellness home">
+          <span className="wordmark-mark">bm</span>
+          <span className="wordmark-name">WELLNESS</span>
+        </a>
+        <a className="header-link" href="#options">
+          Find your way <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-dot" /> A LITTLE MORE WELL-BEING</p>
+            <h1>Make space<br />to feel <em>well.</em></h1>
+            <p className="hero-description">
+              A calmer, more considered approach to wellness — for your
+              workplace and for you.
+            </p>
+            <a className="text-link" href="#options">
+              Explore your options <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className="hero-art" aria-label="Abstract illustration of a calm, sunny landscape" role="img">
+            <div className="art-sun" />
+            <div className="art-orbit orbit-one" />
+            <div className="art-orbit orbit-two" />
+            <div className="art-hill hill-back" />
+            <div className="art-hill hill-front" />
+            <div className="art-caption">
+              <span className="caption-line" />
+              <span>Small moments.<br />A softer pace.</span>
+            </div>
+            <span className="art-sparkle sparkle-one">✳</span>
+            <span className="art-sparkle sparkle-two">✳</span>
+          </div>
+          <span className="hero-index">WELLNESS, YOUR WAY&nbsp; </span>
+        </section>
+
+        <section className="options-section" id="options">
+          <div className="section-heading">
+            <p className="eyebrow">HOW CAN WE HELP?</p>
+            <h2>Wellness that meets<br className="desktop-break" /> you <em>where you are.</em></h2>
+          </div>
+          <div className="option-list">
+            <a className="option-card company-option" href="#company">
+              <span className="option-number">01 / FOR WORK</span>
+              <span className="option-title">For Company</span>
+              <span className="option-description">Bring a little more well-being to your workplace.</span>
+              <span className="option-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a
+              className="option-card self-option"
+              href="#yourself"
+            >
+              <span className="option-number">02 / FOR YOU</span>
+              <span className="option-title">For Yourself</span>
+              <span className="option-description">Make a little room for your own well-being.</span>
+              <span className="option-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+
+        <section className="company-section" id="company">
+          <div className="company-intro">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-dot" /> FOR YOUR WORKPLACE</p>
+              <h2>A healthier workplace<br />starts <em>with people.</em></h2>
+            </div>
+            <p className="company-lede">
+              Explore a starting point for your team. We’ll share the package
+              inclusions and pricing when you get in touch.
+            </p>
+          </div>
+
+          <div className="package-grid">
+            {packages.map((item) => (
+              <article
+                className={`package-card${item.featured ? " package-featured" : ""}`}
+                key={item.name}
+              >
+                <div className="package-topline">
+                  <span>{item.number} / PACKAGE</span>
+                  {item.featured && <span className="popular-tag">A GOOD PLACE TO START</span>}
+                </div>
+                <h3>{item.name}</h3>
+                <p className="package-description">{item.description}</p>
+                <div className="package-includes">
+                  <span className="detail-label">WHAT'S INCLUDED</span>
+                  <p>{item.inclusion}</p>
+                </div>
+                <div className="package-price">
+                  <span className="detail-label">INVESTMENT</span>
+                  <strong>{item.price}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <a
+            className="whatsapp-cta"
+            href={whatsappLink("Hello, I'd like to book a wellness package for my company.")}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Message the therapist on WhatsApp about a company wellness package"
+          >
+            <span className="whatsapp-icon-wrap"><WhatsAppIcon className="whatsapp-icon" /></span>
+            <span className="whatsapp-copy">
+              <strong>Let’s find the right fit.</strong>
+              <span>Tell us a little about your team on WhatsApp.</span>
+            </span>
+            <span className="whatsapp-arrow" aria-hidden="true">↗</span>
+          </a>
+        </section>
+
+        <section className="yourself-section" id="yourself">
+          <div className="yourself-intro">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-dot" /> FOR YOURSELF</p>
+              <h2>Make a little room<br />for <em>you.</em></h2>
+            </div>
+            <p className="yourself-lede">
+              Explore individual wellness services and find a place to begin.
+            </p>
+          </div>
+
+          <div className="service-grid">
+            {individualServices.map((service, index) => (
+              <article className="service-card" key={service.name}>
+                <span className="service-number">0{index + 1} / FOR YOU</span>
+                <h3>{service.name}</h3>
+                <p>{service.description}</p>
+                <span className="service-decoration" aria-hidden="true">✳</span>
+              </article>
+            ))}
+          </div>
+
+          <a
+            className="whatsapp-cta personal-whatsapp-cta"
+            href={whatsappLink("Hello, I'd like to book a session for myself.")}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Message the therapist on WhatsApp to book a session for yourself"
+          >
+            <span className="whatsapp-icon-wrap"><WhatsAppIcon className="whatsapp-icon" /></span>
+            <span className="whatsapp-copy">
+              <strong>Book a session for yourself.</strong>
+              <span>Start a conversation with the therapist on WhatsApp.</span>
+            </span>
+            <span className="whatsapp-arrow" aria-hidden="true">↗</span>
+          </a>
+        </section>
+
+        <section className="closing-section">
+          <span className="closing-flower" aria-hidden="true">✳</span>
+          <p className="eyebrow">A GENTLER WAY FORWARD</p>
+          <h2>Take a breath.<br /><em>Start wherever you are.</em></h2>
+          <a
+            className="closing-link"
+            href={whatsappLink("Hello, I'd like to find out more about BM Wellness.")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Say hello on WhatsApp <span aria-hidden="true">↗</span>
+          </a>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <a className="wordmark footer-wordmark" href="#home">
+          <span className="wordmark-mark">bm</span>
+          <span className="wordmark-name">WELLNESS</span>
+        </a>
+        <span>Thoughtful wellness, for work and for life.</span>
+        <span>© {new Date().getFullYear()} BM Wellness</span>
+      </footer>
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
