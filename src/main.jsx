@@ -2,10 +2,11 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-const therapistWhatsApp = "27722184787";
+const businessWhatsApp = "27722184787";
+const businessEmail = "beautymatimu2@gmail.com";
 
 function whatsappLink(message) {
-  return `https://wa.me/${therapistWhatsApp}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${businessWhatsApp}?text=${encodeURIComponent(message)}`;
 }
 
 function WhatsAppIcon({ className = "" }) {
@@ -17,6 +18,24 @@ function WhatsAppIcon({ className = "" }) {
       fill="currentColor"
     >
       <path d="M16.04 3.2A12.69 12.69 0 0 0 5.2 22.49L3.5 28.7l6.36-1.67A12.68 12.68 0 1 0 16.04 3.2Zm0 23.2c-1.9 0-3.77-.5-5.4-1.46l-.39-.23-3.77.99 1.01-3.67-.25-.39a10.46 10.46 0 1 1 8.8 4.76Zm5.74-7.84c-.31-.15-1.83-.9-2.11-1-.28-.11-.49-.16-.7.16-.21.31-.8 1-.98 1.2-.18.21-.36.24-.67.08-.31-.15-1.31-.48-2.5-1.52-.93-.82-1.56-1.83-1.74-2.14-.18-.31-.02-.48.14-.63.14-.13.31-.36.46-.54.16-.18.21-.31.31-.52.11-.21.06-.39-.02-.54-.08-.16-.7-1.69-.96-2.31-.25-.6-.51-.52-.7-.53h-.59c-.2 0-.54.08-.82.39-.28.31-1.08 1.05-1.08 2.58 0 1.52 1.11 2.99 1.26 3.19.16.21 2.18 3.33 5.28 4.67.74.32 1.31.52 1.75.66.74.23 1.41.2 1.94.12.59-.09 1.83-.75 2.08-1.47.26-.72.26-1.34.18-1.47-.08-.13-.28-.21-.59-.36Z" />
+    </svg>
+  );
+}
+
+function EmailIcon({ className = "" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="1.5" />
+      <path d="m4 6 8 7 8-7" />
     </svg>
   );
 }
@@ -76,22 +95,27 @@ function BrandLogo() {
 }
 
 function App() {
+  const currentPage = new URLSearchParams(window.location.search).get("page");
+  const showLandingPage = currentPage !== "company" && currentPage !== "yourself";
+
   return (
     <>
       <header className="site-header">
-        <a className="wordmark" href="#home" aria-label="BM Wellness home">
+        <a className="wordmark" href="/" aria-label="BM Wellness home">
           <BrandLogo />
         </a>
-        <a className="header-link" href="#options">
-          Find your way <span aria-hidden="true">↗</span>
+        <a className="header-link" href="#contact">
+          Contact us <span aria-hidden="true">↗</span>
         </a>
       </header>
 
       <main>
-        <section className="hero" id="home">
+        {showLandingPage && (
+          <>
+            <section className="hero" id="home">
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-dot" /> A LITTLE MORE WELL-BEING</p>
-            <h1>Make space<br />to feel <em>well.</em></h1>
+            <h1>Create time to care for your health and wellbeing.</h1>
             <p className="hero-description">
               A calmer, more considered approach to wellness — for your
               workplace and for you.
@@ -100,29 +124,26 @@ function App() {
               Explore your options <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <div className="hero-art" aria-label="Abstract illustration of a calm, sunny landscape" role="img">
-            <div className="art-sun" />
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="art-hill hill-back" />
-            <div className="art-hill hill-front" />
-            <div className="art-caption">
-              <span className="caption-line" />
-              <span>Small moments.<br />A softer pace.</span>
-            </div>
-            <span className="art-sparkle sparkle-one">✳</span>
-            <span className="art-sparkle sparkle-two">✳</span>
+          <div className="hero-art">
+            <img
+              className="hero-image"
+              src="/bm-wellness-center.png"
+              alt="BM Wellness logo showing people surrounded by leaves"
+            />
+            <p className="hero-caption">
+              Empowering lives through psychosocial support
+            </p>
           </div>
           <span className="hero-index">WELLNESS, YOUR WAY&nbsp; </span>
-        </section>
+            </section>
 
-        <section className="options-section" id="options">
+            <section className="options-section" id="options">
           <div className="section-heading">
             <p className="eyebrow">HOW CAN WE HELP?</p>
             <h2>Wellness that meets<br className="desktop-break" /> you <em>where you are.</em></h2>
           </div>
           <div className="option-list">
-            <a className="option-card company-option" href="#company">
+            <a className="option-card company-option" href="/?page=company">
               <span className="option-number">01 / FOR WORK</span>
               <span className="option-title">For Company</span>
               <span className="option-description">Bring a little more well-being to your workplace.</span>
@@ -130,7 +151,7 @@ function App() {
             </a>
             <a
               className="option-card self-option"
-              href="#yourself"
+              href="/?page=yourself"
             >
               <span className="option-number">02 / FOR YOU</span>
               <span className="option-title">For Yourself</span>
@@ -138,9 +159,11 @@ function App() {
               <span className="option-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
-        </section>
+            </section>
+          </>
+        )}
 
-        <section className="company-section" id="company">
+        {currentPage === "company" && <section className="company-section" id="company">
           <div className="company-intro">
             <div>
               <p className="eyebrow"><span className="eyebrow-dot" /> FOR YOUR WORKPLACE</p>
@@ -178,7 +201,7 @@ function App() {
 
           <a
             className="whatsapp-cta"
-            href={whatsappLink("Hello, I'd like to book a wellness package for my company.")}
+            href={whatsappLink("Hello, I would like to enquire about your services and book a session.")}
             target="_blank"
             rel="noreferrer"
             aria-label="Message the therapist on WhatsApp about a company wellness package"
@@ -190,9 +213,9 @@ function App() {
             </span>
             <span className="whatsapp-arrow" aria-hidden="true">↗</span>
           </a>
-        </section>
+        </section>}
 
-        <section className="yourself-section" id="yourself">
+        {currentPage === "yourself" && <section className="yourself-section" id="yourself">
           <div className="yourself-intro">
             <div>
               <p className="eyebrow"><span className="eyebrow-dot" /> FOR YOURSELF</p>
@@ -228,25 +251,33 @@ function App() {
             </span>
             <span className="whatsapp-arrow" aria-hidden="true">↗</span>
           </a>
-        </section>
+        </section>}
 
-        <section className="closing-section">
-          <span className="closing-flower" aria-hidden="true">✳</span>
-          <p className="eyebrow">A GENTLER WAY FORWARD</p>
-          <h2>Take a breath.<br /><em>Start wherever you are.</em></h2>
-          <a
-            className="closing-link"
-            href={whatsappLink("Hello, I'd like to find out more about BM Wellness.")}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Say hello on WhatsApp <span aria-hidden="true">↗</span>
-          </a>
+        <section className="closing-section contact-section" id="contact">
+          <h2>Contact us</h2>
+          <div className="contact-links">
+            <a
+              className="contact-link"
+              href={whatsappLink("Hello, I would like to enquire about your services and book a session.")}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Contact BM Wellness on WhatsApp"
+            >
+              <WhatsAppIcon />
+            </a>
+            <a
+              className="contact-link"
+              href={`mailto:${businessEmail}`}
+              aria-label="Email BM Wellness"
+            >
+              <EmailIcon />
+            </a>
+          </div>
         </section>
       </main>
 
       <footer className="site-footer">
-        <a className="wordmark footer-wordmark" href="#home">
+        <a className="wordmark footer-wordmark" href="/">
           <BrandLogo />
         </a>
         <span>Thoughtful wellness, for work and for life.</span>
