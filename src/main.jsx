@@ -80,6 +80,8 @@ const individualServices = [
   },
 ];
 
+const approvedTestimonials = [];
+
 function BrandLogo() {
   return (
     <>
@@ -97,6 +99,18 @@ function BrandLogo() {
 function App() {
   const currentPage = new URLSearchParams(window.location.search).get("page");
   const showLandingPage = currentPage !== "company" && currentPage !== "yourself";
+  const [reviewRating, setReviewRating] = React.useState(0);
+  const [reviewText, setReviewText] = React.useState("");
+
+  function handleReviewSubmit(event) {
+    event.preventDefault();
+    const message = [
+      "Hello, I would like to share feedback about BM Wellness.",
+      `Rating: ${reviewRating}/5 stars`,
+      `Review: ${reviewText.trim()}`,
+    ].join("\n\n");
+    window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
+  }
 
   return (
     <>
@@ -253,11 +267,86 @@ function App() {
           </a>
         </section>}
 
+        <section className="testimonials-section" id="testimonials">
+          <div className="testimonials-intro">
+            <p className="eyebrow">TESTIMONIALS</p>
+            <h2>Wellness, shared<br /><em>in the community.</em></h2>
+          </div>
+          <div className="testimonials-layout">
+            <img
+              className="testimonials-photo"
+              src="/wellness-testimony.jpeg"
+              alt="A BM Wellness community wellbeing session"
+            />
+            <div className="testimonials-content">
+              <div className="approved-testimonials">
+                {approvedTestimonials.length > 0 ? (
+                  approvedTestimonials.map((testimonial, index) => (
+                    <article className="approved-testimonial" key={`${testimonial.name}-${index}`}>
+                      <p className="approved-rating" aria-label={`${testimonial.rating} out of 5 stars`}>
+                        {"★".repeat(testimonial.rating)}
+                      </p>
+                      <blockquote>{testimonial.review}</blockquote>
+                      <p className="approved-reviewer">{testimonial.name}</p>
+                    </article>
+                  ))
+                ) : (
+                  <p className="testimonials-empty">
+                    No approved reviews yet. Be the first to share your experience.
+                  </p>
+                )}
+              </div>
+              <form className="review-form" onSubmit={handleReviewSubmit}>
+                <h3>Leave a rating and review</h3>
+                <fieldset className="review-rating">
+                  <legend>Your rating</legend>
+                  <div className="review-stars">
+                    {[1, 2, 3, 4, 5].map((rating) => (
+                      <label className="review-star" key={rating}>
+                        <input
+                          type="radio"
+                          name="review-rating"
+                          value={rating}
+                          checked={reviewRating === rating}
+                          onChange={() => setReviewRating(rating)}
+                          required
+                        />
+                        <span aria-hidden="true">
+                          {rating <= reviewRating ? "★" : "☆"}
+                        </span>
+                        <span className="visually-hidden">{rating} stars</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="review-label" htmlFor="review-text">
+                  Your review
+                </label>
+                <textarea
+                  id="review-text"
+                  name="review"
+                  value={reviewText}
+                  onChange={(event) => setReviewText(event.target.value)}
+                  rows="4"
+                  maxLength="1000"
+                  required
+                />
+                <button className="review-submit" type="submit">
+                  Send review via WhatsApp
+                </button>
+                <p className="review-note">
+                  Reviews are sent to BM Wellness for approval before being added here.
+                </p>
+              </form>
+            </div>
+          </div>
+        </section>
+
         <section className="closing-section contact-section" id="contact">
           <h2>Contact us</h2>
           <div className="contact-links">
             <a
-              className="contact-link"
+              className="contact-link whatsapp-contact-link"
               href={whatsappLink("Hello, I would like to enquire about your services and book a session.")}
               target="_blank"
               rel="noreferrer"
@@ -266,7 +355,7 @@ function App() {
               <WhatsAppIcon />
             </a>
             <a
-              className="contact-link"
+              className="contact-link email-contact-link"
               href={`mailto:${businessEmail}`}
               aria-label="Email BM Wellness"
             >
