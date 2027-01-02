@@ -50,40 +50,62 @@ function EmailIcon({ className = "" }) {
 const packages = [
   {
     number: "01",
-    name: "Starter",
-    description: "A thoughtful first step towards a more well workplace.",
-    inclusion: "Package inclusions shared on enquiry",
-    price: "Price on request",
+    name: "Essential care",
+    audience: "For small teams",
+    features: [
+      "A quarterly wellness talk",
+      "Confidential counselling referrals",
+      "A set number of individual sessions",
+      "Crisis support during office hours",
+    ],
   },
   {
     number: "02",
-    name: "Team",
-    description: "A little more support, shaped around your people.",
-    inclusion: "Package inclusions shared on enquiry",
-    price: "Price on request",
-    featured: true,
+    name: "Growth care",
+    audience: "For growing organisations",
+    features: [
+      "Everything in Essential care",
+      "Monthly workshops on stress, burnout, conflict, and financial wellbeing",
+      "More counselling sessions, online or in person",
+      "Manager guidance on supporting staff",
+      "A quarterly report showing overall trends, without identifying individuals",
+    ],
   },
   {
     number: "03",
-    name: "Company",
-    description: "A custom programme designed around your company.",
-    inclusion: "A tailored programme for your workplace",
-    price: "Price on request",
+    name: "Complete care",
+    audience: "For large organisations",
+    features: [
+      "Everything in Growth care",
+      "A dedicated wellness coordinator",
+      "On-site counselling days",
+      "Trauma debriefing after critical incidents",
+      "An annual wellness day and needs assessment",
+    ],
   },
 ];
 
 const individualServices = [
   {
-    name: "Service 1",
-    description: "One-to-one support shaped around what you need today.",
+    name: "Social work services",
+    items: [
+      "Individual, family and couples counselling",
+      "Trauma, crisis and grief support",
+      "Child and youth support, including school programmes",
+      "Substance use support and referrals",
+      "Group work and community outreach",
+      "Psychosocial assessments, reports and case management",
+    ],
   },
   {
-    name: "Service 2",
-    description: "Practical tools for bringing more balance into everyday life.",
-  },
-  {
-    name: "Service 3",
-    description: "A personal space to pause, reflect and reconnect with yourself.",
+    name: "Therapy services",
+    items: [
+      "Individual therapy for stress, anxiety and low mood",
+      "Couples and family therapy",
+      "Child therapy, including play therapy",
+      "Trauma-focused therapy",
+      "Group therapy and support groups",
+    ],
   },
 ];
 
@@ -528,31 +550,25 @@ function App() {
               <h2>A healthier workplace<br />starts <em>with people.</em></h2>
             </div>
             <p className="company-lede">
-              Explore a starting point for your team. We’ll share the package
-              inclusions and pricing when you get in touch.
+              Choose the level of support that fits your organisation. Get in touch
+              to discuss pricing and tailor a package.
             </p>
           </div>
 
+          <h3 className="package-section-title">Company packages</h3>
           <div className="package-grid">
             {packages.map((item) => (
-              <article
-                className={`package-card${item.featured ? " package-featured" : ""}`}
-                key={item.name}
-              >
+              <article className="package-card" key={item.name}>
                 <div className="package-topline">
                   <span>{item.number} / PACKAGE</span>
-                  {item.featured && <span className="popular-tag">A GOOD PLACE TO START</span>}
                 </div>
                 <h3>{item.name}</h3>
-                <p className="package-description">{item.description}</p>
-                <div className="package-includes">
-                  <span className="detail-label">WHAT'S INCLUDED</span>
-                  <p>{item.inclusion}</p>
-                </div>
-                <div className="package-price">
-                  <span className="detail-label">INVESTMENT</span>
-                  <strong>{item.price}</strong>
-                </div>
+                <p className="package-description">{item.audience}</p>
+                <ul className="package-features">
+                  {item.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
@@ -589,8 +605,11 @@ function App() {
               <article className="service-card" key={service.name}>
                 <span className="service-number">0{index + 1} / FOR YOU</span>
                 <h3>{service.name}</h3>
-                <p>{service.description}</p>
-                <span className="service-decoration" aria-hidden="true">✳</span>
+                <ul className="service-features">
+                  {service.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
