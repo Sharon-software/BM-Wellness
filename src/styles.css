@@ -12,7 +12,7 @@
   --purple: #624092;
   --blue: #4279b8;
   --purple-soft: #d3c7e1;
-  --content-card-surface: #d8d2df;
+  --content-card-surface: #413b49;
   --serif: "DM Serif Display", Georgia, serif;
 }
 
@@ -401,8 +401,9 @@ h2 em {
   display: flex;
   flex-direction: column;
   padding: 25px 23px 22px;
+  border: 1px solid rgba(212, 199, 225, 0.2);
   background: var(--content-card-surface);
-  color: var(--ink);
+  color: #f1edf5;
 }
 
 .package-topline {
@@ -411,7 +412,7 @@ h2 em {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  color: #77737e;
+  color: #c4b9d0;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -426,7 +427,7 @@ h2 em {
 
 .package-description {
   margin: 0 0 18px;
-  color: var(--muted);
+  color: #d3ccd9;
   font-size: 10px;
   line-height: 1.65;
 }
@@ -444,7 +445,7 @@ h2 em {
 .service-features li {
   position: relative;
   padding-left: 14px;
-  color: #55515e;
+  color: #e8e3ec;
   font-size: 11px;
   line-height: 1.55;
 }
@@ -457,7 +458,7 @@ h2 em {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #927bb3;
+  background: #c4b2dd;
   content: "";
 }
 
@@ -565,12 +566,13 @@ h2 em {
   align-items: flex-start;
   padding: 24px 23px;
   overflow: hidden;
+  border: 1px solid rgba(212, 199, 225, 0.2);
   background: var(--content-card-surface);
-  color: var(--ink);
+  color: #f1edf5;
 }
 
 .service-number {
-  color: #77737e;
+  color: #c4b9d0;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
