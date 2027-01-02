@@ -665,7 +665,7 @@ function App() {
           <BrandLogo />
         </a>
         <span>Thoughtful wellness, for work and for life.</span>
-        <span>© {new Date().getFullYear()} BM Wellness</span>
+        <span>© 2025 BM Wellness</span>
       </footer>
     </>
   );
