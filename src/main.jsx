@@ -1,5 +1,14 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  where,
+} from "firebase/firestore";
+import { db } from "./firebase.js";
 import "./styles.css";
 
 const businessWhatsApp = "27722184787";
@@ -80,7 +89,13 @@ const individualServices = [
   },
 ];
 
-const approvedTestimonials = [];
+const approvedTestimonials = [
+  {
+    name: "Sample review (preview)",
+    rating: 5,
+    review: "Supportive care made me feel heard.",
+  },
+];
 
 function BrandLogo() {
   return (
@@ -101,16 +116,158 @@ function App() {
   const showLandingPage = currentPage !== "company" && currentPage !== "yourself";
   const [reviewRating, setReviewRating] = React.useState(0);
   const [reviewText, setReviewText] = React.useState("");
+  const [firestoreTestimonials, setFirestoreTestimonials] = React.useState([]);
+  const [reviewStatus, setReviewStatus] = React.useState("");
+  const [reviewLoadError, setReviewLoadError] = React.useState("");
+  const [isSubmittingReview, setIsSubmittingReview] = React.useState(false);
+  const [contactChannel, setContactChannel] = React.useState("");
+  const [treeInView, setTreeInView] = React.useState(false);
+  const contactDialogRef = React.useRef(null);
+  const treeSectionRef = React.useRef(null);
 
-  function handleReviewSubmit(event) {
+  React.useEffect(() => {
+    const treeSection = treeSectionRef.current;
+    if (!treeSection) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setTreeInView(entry.isIntersecting);
+      },
+      { threshold: 0.01 },
+    );
+
+    observer.observe(treeSection);
+    return () => observer.disconnect();
+  }, []);
+
+  React.useEffect(() => {
+    const approvedReviewsQuery = query(
+      collection(db, "reviews"),
+      where("approved", "==", true),
+    );
+
+    return onSnapshot(
+      approvedReviewsQuery,
+      (snapshot) => {
+        const reviews = snapshot.docs
+          .map((reviewDocument) => {
+            const review = reviewDocument.data();
+            const createdAt =
+              review.createdAt && typeof review.createdAt.toMillis === "function"
+                ? review.createdAt.toMillis()
+                : 0;
+
+            return {
+              id: reviewDocument.id,
+              name: review.name,
+              rating: review.rating,
+              review: review.review,
+              createdAt,
+            };
+          })
+          .filter(
+            (review) =>
+              typeof review.name === "string" &&
+              Number.isInteger(review.rating) &&
+              review.rating >= 1 &&
+              review.rating <= 5 &&
+              typeof review.review === "string" &&
+              review.review.trim().length > 0,
+          )
+          .sort((first, second) => second.createdAt - first.createdAt);
+
+        setFirestoreTestimonials(reviews);
+        setReviewLoadError("");
+      },
+      (error) => {
+        console.error("Failed to load approved reviews from Firestore.", error);
+        setReviewLoadError("Approved reviews could not be loaded right now.");
+      },
+    );
+  }, []);
+
+  React.useEffect(() => {
+    const dialog = contactDialogRef.current;
+    if (!dialog) return;
+
+    if (contactChannel && !dialog.open) dialog.showModal();
+    if (!contactChannel && dialog.open) dialog.close();
+  }, [contactChannel]);
+
+  async function handleReviewSubmit(event) {
     event.preventDefault();
-    const message = [
-      "Hello, I would like to share feedback about BM Wellness.",
-      `Rating: ${reviewRating}/5 stars`,
-      `Review: ${reviewText.trim()}`,
-    ].join("\n\n");
+    const review = reviewText.trim();
+    if (!reviewRating || !review) {
+      setReviewStatus("Choose a rating and enter a review before submitting.");
+      return;
+    }
+
+    setIsSubmittingReview(true);
+    setReviewStatus("");
+    try {
+      await addDoc(collection(db, "reviews"), {
+        name: "Anonymous",
+        rating: reviewRating,
+        review,
+        approved: false,
+        createdAt: serverTimestamp(),
+      });
+      setReviewRating(0);
+      setReviewText("");
+      setReviewStatus("Thank you. Your review is awaiting approval.");
+    } catch (error) {
+      console.error("Failed to submit review to Firestore.", error);
+      setReviewStatus("Your review could not be submitted. Please try again.");
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  }
+
+  function openContactChannel(channel, message, subject) {
+    if (channel === "email") {
+      window.location.href = `mailto:${businessEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+      return;
+    }
+
+    if (channel !== "whatsapp") {
+      throw new Error(`Unsupported contact channel: ${channel}`);
+    }
+
     window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
   }
+
+  function handleContactSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") || "").trim();
+    const bookingSubject = String(formData.get("bookingSubject") || "").trim();
+    const bookingDate = String(formData.get("bookingDate") || "").trim();
+    const bookingNotes = String(formData.get("bookingNotes") || "").trim();
+    const details = [
+      name ? `Name: ${name}` : "",
+      bookingSubject ? `Booking: ${bookingSubject}` : "",
+      bookingDate ? `Preferred date: ${bookingDate}` : "",
+      bookingNotes ? `Additional message: ${bookingNotes}` : "",
+    ];
+    const greeting = "Hello, I would like to enquire about booking with BM Wellness.";
+    const message = [greeting, ...details].filter(Boolean).join("\n\n");
+    const subject = bookingSubject
+      ? `Booking request: ${bookingSubject}`
+      : "Booking enquiry for BM Wellness";
+
+    openContactChannel(contactChannel, message, subject);
+  }
+
+  function handleContactDirect() {
+    const message = "Hello, I would like to enquire about booking with BM Wellness.";
+    const subject = "Booking enquiry for BM Wellness";
+    openContactChannel(contactChannel, message, subject);
+  }
+
+  const displayedTestimonials = [
+    ...approvedTestimonials,
+    ...firestoreTestimonials,
+  ];
 
   return (
     <>
@@ -173,6 +330,160 @@ function App() {
               <span className="option-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
+            </section>
+
+            <section
+              className={`tree-section${treeInView ? " tree-in-view" : ""}`}
+              id="community"
+              ref={treeSectionRef}
+            >
+              <div className="tree-intro">
+                <p className="eyebrow">GROWING TOGETHER</p>
+                <h2>Wellbeing takes root<br /><em>in community.</em></h2>
+                <p>Moments of learning, care and connection help us grow.</p>
+              </div>
+              <div className="tree-stage" aria-label="Community photos arranged in a growing tree">
+                <svg className="tree-branches" viewBox="0 0 600 600" aria-hidden="true">
+                  <path
+                    className="tree-trunk"
+                    pathLength="1"
+                    d="M300 590 C300 510 290 446 300 382 C309 314 298 253 300 170"
+                  />
+                  <path className="tree-branch" pathLength="1" d="M300 418 C251 380 199 357 126 327" />
+                  <path className="tree-branch" pathLength="1" d="M300 378 C353 343 404 322 477 291" />
+                  <path className="tree-branch" pathLength="1" d="M300 317 C254 279 221 238 191 183" />
+                  <path className="tree-branch" pathLength="1" d="M301 275 C350 240 382 198 413 149" />
+                  <path className="tree-branch" pathLength="1" d="M300 224 C273 187 260 146 257 112" />
+                  <path className="tree-branch" pathLength="1" d="M302 219 C333 183 349 146 351 108" />
+                </svg>
+                <span className="tree-leaf tree-leaf-one" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-two" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-three" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-four" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-five" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-six" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-seven" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-eight" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-nine" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-ten" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-eleven" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-twelve" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-thirteen" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-fourteen" aria-hidden="true" />
+                <span className="tree-leaf tree-leaf-fifteen" aria-hidden="true" />
+                <div className="tree-photo-float tree-float-classroom tree-position-classroom">
+                  <figure className="tree-photo tree-pop-classroom">
+                    <img src="/community-tree-classroom.jpeg" alt="Facilitator speaking with students in a classroom" />
+                  </figure>
+                </div>
+                <div className="tree-photo-float tree-float-learning tree-position-learning">
+                  <figure className="tree-photo tree-pop-learning">
+                    <img src="/community-tree-learning.jpeg" alt="A classroom learning session with students" />
+                  </figure>
+                </div>
+                <div className="tree-photo-float tree-float-outreach tree-position-outreach">
+                  <figure className="tree-photo tree-pop-outreach">
+                    <img src="/community-tree-outreach.jpeg" alt="People gathered during a community outreach activity" />
+                  </figure>
+                </div>
+                <div className="tree-photo-float tree-float-gathering tree-position-gathering">
+                  <figure className="tree-photo tree-pop-gathering">
+                    <img src="/community-tree-gathering.jpeg" alt="A large outdoor community gathering" />
+                  </figure>
+                </div>
+                <div className="tree-photo-float tree-float-testimony tree-position-testimony">
+                  <figure className="tree-photo tree-pop-testimony">
+                    <img src="/wellness-testimony.jpeg" alt="A community wellbeing session" />
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            <section className="testimonials-section" id="testimonials">
+              <div className="testimonials-intro">
+                <p className="eyebrow">TESTIMONIALS</p>
+                <h2>Wellness, shared<br /><em>in the community.</em></h2>
+              </div>
+              <div className="testimonials-layout">
+                <div className="testimonials-content">
+                  <div className="approved-testimonials">
+                    {displayedTestimonials.length > 0 ? (
+                      displayedTestimonials.map((testimonial, index) => (
+                        <article
+                          className="approved-testimonial"
+                          key={testimonial.id || `${testimonial.name}-${index}`}
+                        >
+                          <p className="approved-rating" aria-label={`${testimonial.rating} out of 5 stars`}>
+                            {"★".repeat(testimonial.rating)}
+                          </p>
+                          <blockquote>{testimonial.review}</blockquote>
+                          <p className="approved-reviewer">{testimonial.name}</p>
+                        </article>
+                      ))
+                    ) : (
+                      <p className="testimonials-empty">
+                        No approved reviews yet. Be the first to share your experience.
+                      </p>
+                    )}
+                  </div>
+                  <form className="review-form" onSubmit={handleReviewSubmit}>
+                    <h3>Leave a rating and review</h3>
+                    <fieldset className="review-rating">
+                      <legend className="visually-hidden">Your rating</legend>
+                      <div className="review-stars">
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <label className="review-star" key={rating}>
+                            <input
+                              type="radio"
+                              name="review-rating"
+                              value={rating}
+                              checked={reviewRating === rating}
+                              onChange={() => setReviewRating(rating)}
+                              required
+                            />
+                            <span aria-hidden="true">
+                              {rating <= reviewRating ? "★" : "☆"}
+                            </span>
+                            <span className="visually-hidden">{rating} stars</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <label className="review-label" htmlFor="review-text">
+                      Your review
+                    </label>
+                    <textarea
+                      id="review-text"
+                      name="review"
+                      value={reviewText}
+                      onChange={(event) => setReviewText(event.target.value)}
+                      rows="2"
+                      maxLength="1000"
+                      required
+                    />
+                    <button
+                      className="review-submit"
+                      type="submit"
+                      disabled={isSubmittingReview}
+                    >
+                      {isSubmittingReview ? "Submitting..." : "Submit review"}
+                    </button>
+                    <p className="review-note">
+                      Submitted reviews appear here after approval.
+                    </p>
+                    {reviewStatus && (
+                      <p className="review-status" role="status" aria-live="polite">
+                        {reviewStatus}
+                      </p>
+                    )}
+                    {reviewLoadError && (
+                      <p className="review-error" role="alert">
+                        {reviewLoadError}
+                      </p>
+                    )}
+                  </form>
+                </div>
+              </div>
             </section>
           </>
         )}
@@ -267,101 +578,85 @@ function App() {
           </a>
         </section>}
 
-        <section className="testimonials-section" id="testimonials">
-          <div className="testimonials-intro">
-            <p className="eyebrow">TESTIMONIALS</p>
-            <h2>Wellness, shared<br /><em>in the community.</em></h2>
-          </div>
-          <div className="testimonials-layout">
-            <img
-              className="testimonials-photo"
-              src="/wellness-testimony.jpeg"
-              alt="A BM Wellness community wellbeing session"
-            />
-            <div className="testimonials-content">
-              <div className="approved-testimonials">
-                {approvedTestimonials.length > 0 ? (
-                  approvedTestimonials.map((testimonial, index) => (
-                    <article className="approved-testimonial" key={`${testimonial.name}-${index}`}>
-                      <p className="approved-rating" aria-label={`${testimonial.rating} out of 5 stars`}>
-                        {"★".repeat(testimonial.rating)}
-                      </p>
-                      <blockquote>{testimonial.review}</blockquote>
-                      <p className="approved-reviewer">{testimonial.name}</p>
-                    </article>
-                  ))
-                ) : (
-                  <p className="testimonials-empty">
-                    No approved reviews yet. Be the first to share your experience.
-                  </p>
-                )}
-              </div>
-              <form className="review-form" onSubmit={handleReviewSubmit}>
-                <h3>Leave a rating and review</h3>
-                <fieldset className="review-rating">
-                  <legend>Your rating</legend>
-                  <div className="review-stars">
-                    {[1, 2, 3, 4, 5].map((rating) => (
-                      <label className="review-star" key={rating}>
-                        <input
-                          type="radio"
-                          name="review-rating"
-                          value={rating}
-                          checked={reviewRating === rating}
-                          onChange={() => setReviewRating(rating)}
-                          required
-                        />
-                        <span aria-hidden="true">
-                          {rating <= reviewRating ? "★" : "☆"}
-                        </span>
-                        <span className="visually-hidden">{rating} stars</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="review-label" htmlFor="review-text">
-                  Your review
-                </label>
-                <textarea
-                  id="review-text"
-                  name="review"
-                  value={reviewText}
-                  onChange={(event) => setReviewText(event.target.value)}
-                  rows="4"
-                  maxLength="1000"
-                  required
-                />
-                <button className="review-submit" type="submit">
-                  Send review via WhatsApp
-                </button>
-                <p className="review-note">
-                  Reviews are sent to BM Wellness for approval before being added here.
-                </p>
-              </form>
-            </div>
-          </div>
-        </section>
-
         <section className="closing-section contact-section" id="contact">
           <h2>Contact us</h2>
+          <p className="contact-prompt">
+            Choose a channel to prepare your message, then open it with or without booking details.
+          </p>
           <div className="contact-links">
-            <a
-              className="contact-link whatsapp-contact-link"
-              href={whatsappLink("Hello, I would like to enquire about your services and book a session.")}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Contact BM Wellness on WhatsApp"
+            <button
+              className="contact-send"
+              type="button"
+              onClick={() => setContactChannel("whatsapp")}
+              aria-label="Choose WhatsApp"
             >
-              <WhatsAppIcon />
-            </a>
-            <a
-              className="contact-link email-contact-link"
-              href={`mailto:${businessEmail}`}
-              aria-label="Email BM Wellness"
+              <span className="contact-link whatsapp-contact-link"><WhatsAppIcon /></span>
+              <span>WhatsApp</span>
+            </button>
+            <button
+              className="contact-send"
+              type="button"
+              onClick={() => setContactChannel("email")}
+              aria-label="Choose email"
             >
-              <EmailIcon />
-            </a>
+              <span className="contact-link email-contact-link"><EmailIcon /></span>
+              <span>Email</span>
+            </button>
           </div>
+
+          <dialog
+            ref={contactDialogRef}
+            className="contact-dialog"
+            aria-label={contactChannel ? `Optional ${contactChannel} contact form` : undefined}
+            onCancel={() => setContactChannel("")}
+          >
+            {contactChannel && (
+              <form className="contact-form" onSubmit={handleContactSubmit}>
+                <div className="contact-form-heading">
+                  <h3>Contact by {contactChannel === "email" ? "email" : "WhatsApp"}</h3>
+                  <button
+                    className="contact-dialog-close"
+                    type="button"
+                    onClick={() => setContactChannel("")}
+                    aria-label="Close contact form"
+                  >
+                    &times;
+                  </button>
+                </div>
+                <div className="contact-form-fields">
+                  <label className="contact-field">
+                    Your name (optional)
+                    <input type="text" name="name" autoComplete="name" />
+                  </label>
+                  <label className="contact-field">
+                    What would you like to book? (optional)
+                    <input
+                      type="text"
+                      name="bookingSubject"
+                      placeholder="e.g. An individual wellness session"
+                    />
+                  </label>
+                  <label className="contact-field">
+                    Preferred booking date (optional)
+                    <input type="date" name="bookingDate" />
+                  </label>
+                  <label className="contact-field contact-field-full">
+                    Additional message (optional)
+                    <textarea name="bookingNotes" rows="3" />
+                  </label>
+                </div>
+
+                <div className="contact-form-actions">
+                  <button className="contact-form-submit" type="submit">
+                    Open {contactChannel === "email" ? "Email" : "WhatsApp"} with details
+                  </button>
+                  <button className="contact-direct" type="button" onClick={handleContactDirect}>
+                    Skip the form and open {contactChannel === "email" ? "Email" : "WhatsApp"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </dialog>
         </section>
       </main>
 
