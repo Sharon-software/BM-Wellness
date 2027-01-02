@@ -1,11 +1,9 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import {
-  addDoc,
   collection,
   onSnapshot,
   query,
-  serverTimestamp,
   where,
 } from "firebase/firestore";
 import { db } from "./firebase.js";
@@ -116,6 +114,7 @@ function App() {
   const showLandingPage = currentPage !== "company" && currentPage !== "yourself";
   const [reviewRating, setReviewRating] = React.useState(0);
   const [reviewText, setReviewText] = React.useState("");
+  const [reviewWhatsAppConsent, setReviewWhatsAppConsent] = React.useState(false);
   const [firestoreTestimonials, setFirestoreTestimonials] = React.useState([]);
   const [reviewStatus, setReviewStatus] = React.useState("");
   const [reviewLoadError, setReviewLoadError] = React.useState("");
@@ -201,23 +200,41 @@ function App() {
       setReviewStatus("Choose a rating and enter a review before submitting.");
       return;
     }
+    if (!reviewWhatsAppConsent) {
+      setReviewStatus("Please agree to share your review with the owner for moderation.");
+      return;
+    }
 
     setIsSubmittingReview(true);
     setReviewStatus("");
     try {
-      await addDoc(collection(db, "reviews"), {
-        name: "Anonymous",
-        rating: reviewRating,
-        review,
-        approved: false,
-        createdAt: serverTimestamp(),
+      const response = await fetch("/.netlify/functions/submit-review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: reviewRating, review }),
       });
+      const result = await response.json();
+      if (!response.ok && result.saved !== true) {
+        setReviewStatus(result.message || "Your review could not be submitted.");
+        return;
+      }
+      if (result.saved !== true) {
+        throw new Error("The review submission response was incomplete.");
+      }
+
       setReviewRating(0);
       setReviewText("");
-      setReviewStatus("Thank you. Your review is awaiting approval.");
+      setReviewWhatsAppConsent(false);
+      setReviewStatus(
+        result.notificationSent
+          ? "Your review was sent to the owner for approval."
+          : result.message,
+      );
     } catch (error) {
-      console.error("Failed to submit review to Firestore.", error);
-      setReviewStatus("Your review could not be submitted. Please try again.");
+      console.error("Failed to submit the review and confirm its status.", error);
+      setReviewStatus(
+        "We could not confirm whether your review was saved. Please contact BM Wellness before submitting it again.",
+      );
     } finally {
       setIsSubmittingReview(false);
     }
@@ -461,6 +478,22 @@ function App() {
                       maxLength="1000"
                       required
                     />
+                    <label className="review-whatsapp-consent">
+                      <input
+                        type="checkbox"
+                        checked={reviewWhatsAppConsent}
+                        onChange={(event) =>
+                          setReviewWhatsAppConsent(event.target.checked)
+                        }
+                        required
+                      />
+                      <span>
+                        I agree that my anonymous review will be sent privately to the
+                        BM Wellness owner on WhatsApp for moderation and published
+                        only if approved. I will avoid private health or identifying
+                        details.
+                      </span>
+                    </label>
                     <button
                       className="review-submit"
                       type="submit"
@@ -671,8 +704,126 @@ function App() {
   );
 }
 
+function ReviewApprovalView({ token }) {
+  const [review, setReview] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [decisionMessage, setDecisionMessage] = React.useState("");
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  React.useEffect(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+    let isCurrent = true;
+
+    async function loadPendingReview() {
+      try {
+        const response = await fetch("/.netlify/functions/review-approval", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "lookup", token }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || "This approval link is unavailable.");
+        }
+        if (isCurrent) setReview(result.review);
+      } catch (loadError) {
+        console.error("Failed to load the review approval page.", loadError);
+        if (isCurrent) {
+          setError(loadError.message || "The review could not be loaded.");
+        }
+      } finally {
+        if (isCurrent) setIsLoading(false);
+      }
+    }
+
+    loadPendingReview();
+    return () => {
+      isCurrent = false;
+    };
+  }, [token]);
+
+  async function handleDecision(decision) {
+    setIsSubmitting(true);
+    setError("");
+    try {
+      const response = await fetch("/.netlify/functions/review-approval", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: decision, token }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "The review decision could not be saved.");
+      }
+
+      setReview(null);
+      setDecisionMessage(result.message);
+    } catch (decisionError) {
+      console.error("Failed to save the WhatsApp review decision.", decisionError);
+      setError(decisionError.message || "The review decision could not be saved.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="review-approval-page">
+      <section className="review-approval-card" aria-labelledby="review-approval-title">
+        <a className="review-approval-brand" href="/">
+          BM Wellness &amp; Support Services
+        </a>
+        <p className="eyebrow">PRIVATE REVIEW MODERATION</p>
+        <h1 id="review-approval-title">Review approval</h1>
+        {isLoading && <p role="status">Loading the pending review…</p>}
+        {error && <p className="review-approval-message" role="alert">{error}</p>}
+        {decisionMessage && (
+          <p className="review-approval-message" role="status">{decisionMessage}</p>
+        )}
+        {review && (
+          <>
+            <article className="review-approval-content">
+              <p className="approved-rating" aria-label={`${review.rating} out of 5 stars`}>
+                {"★".repeat(review.rating)}
+              </p>
+              <blockquote>{review.review}</blockquote>
+              <p className="approved-reviewer">{review.name}</p>
+            </article>
+            <p>Approve to publish this review, or reject it to keep it private.</p>
+            <div className="review-approval-actions">
+              <button
+                className="review-approval-button"
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleDecision("approve")}
+              >
+                {isSubmitting ? "Saving…" : "Approve review"}
+              </button>
+              <button
+                className="review-approval-button review-approval-button-reject"
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleDecision("reject")}
+              >
+                Reject review
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function SiteRoot() {
+  const token = new URLSearchParams(window.location.hash.slice(1)).get(
+    "reviewApproval",
+  );
+  return token ? <ReviewApprovalView token={token} /> : <App />;
+}
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <SiteRoot />
   </React.StrictMode>,
 );

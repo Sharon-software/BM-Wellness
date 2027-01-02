@@ -1631,6 +1631,21 @@ h2 em {
   resize: vertical;
 }
 
+.review-whatsapp-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #c7bfce;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.review-whatsapp-consent input {
+  flex: 0 0 auto;
+  margin: 1px 0 0;
+  accent-color: var(--purple);
+}
+
 .review-submit {
   justify-self: center;
   margin-top: 3px;
@@ -1675,6 +1690,91 @@ h2 em {
 
 .review-error {
   color: #ffc4c4;
+}
+
+.review-approval-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #ece7f1;
+}
+
+.review-approval-card {
+  width: min(100%, 640px);
+  padding: clamp(20px, 5vw, 40px);
+  border: 1px solid rgba(196, 178, 221, 0.3);
+  background: rgba(55, 49, 64, 0.97);
+  box-shadow: 0 18px 56px rgba(0, 0, 0, 0.3);
+}
+
+.review-approval-brand {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.review-approval-card h1 {
+  margin: 8px 0 16px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 400;
+}
+
+.review-approval-content {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid rgba(196, 178, 221, 0.24);
+  background: rgba(39, 35, 45, 0.8);
+}
+
+.review-approval-content blockquote {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.review-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.review-approval-button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 0;
+  background: var(--purple);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-approval-button-reject {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+}
+
+.review-approval-button:hover:not(:disabled),
+.review-approval-button:focus-visible {
+  background: var(--blue);
+}
+
+.review-approval-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.review-approval-message {
+  margin: 16px 0;
+  line-height: 1.5;
 }
 
 .closing-section {
