@@ -142,7 +142,36 @@ function App() {
   const [reviewLoadError, setReviewLoadError] = React.useState("");
   const [isSubmittingReview, setIsSubmittingReview] = React.useState(false);
   const [contactChannel, setContactChannel] = React.useState("");
+  const [treeAnimationActive, setTreeAnimationActive] = React.useState(false);
+  const [treeAnimationRun, setTreeAnimationRun] = React.useState(0);
   const contactDialogRef = React.useRef(null);
+  const treeSectionRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const treeSection = treeSectionRef.current;
+    if (!treeSection) return undefined;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setTreeAnimationActive(true);
+      return undefined;
+    }
+
+    let wasIntersecting = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const isIntersecting = entry.isIntersecting;
+        if (isIntersecting && !wasIntersecting) {
+          setTreeAnimationRun((run) => run + 1);
+        }
+        wasIntersecting = isIntersecting;
+        setTreeAnimationActive(isIntersecting);
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(treeSection);
+    return () => observer.disconnect();
+  }, []);
 
   React.useEffect(() => {
     const approvedReviewsQuery = query(
@@ -355,7 +384,8 @@ function App() {
             </section>
 
             <section
-              className="tree-section tree-animation-active"
+              ref={treeSectionRef}
+              className={`tree-section${treeAnimationActive ? " tree-animation-active" : ""}`}
               id="community"
             >
               <div className="tree-intro">
@@ -363,7 +393,11 @@ function App() {
                 <h2>Wellbeing takes root<br /><em>in community.</em></h2>
                 <p>Moments of learning, care and connection help us grow.</p>
               </div>
-              <div className="tree-stage" aria-label="Community photos arranged in a growing tree">
+              <div
+                key={treeAnimationRun}
+                className="tree-stage"
+                aria-label="Community photos arranged in a growing tree"
+              >
                 <svg className="tree-branches" viewBox="0 0 600 600" aria-hidden="true">
                   <path
                     className="tree-trunk"
