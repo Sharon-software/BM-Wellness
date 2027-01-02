@@ -12,6 +12,7 @@
   --purple: #624092;
   --blue: #4279b8;
   --purple-soft: #d3c7e1;
+  --content-card-surface: #d8d2df;
   --serif: "DM Serif Display", Georgia, serif;
 }
 
@@ -251,7 +252,7 @@ h2 em {
   letter-spacing: 0.02em;
   line-height: 1.5;
   text-align: center;
-  transform: translateY(-95px);
+  transform: translateY(-8px);
 }
 
 .hero-index {
@@ -319,11 +320,11 @@ h2 em {
 }
 
 .company-option {
-  background: #b9b8bd;
+  background: #aaa8b0;
 }
 
 .self-option {
-  background: #c7c6ca;
+  background: #b4b2ba;
 }
 
 .option-number {
@@ -400,7 +401,7 @@ h2 em {
   display: flex;
   flex-direction: column;
   padding: 25px 23px 22px;
-  background: #fff;
+  background: var(--content-card-surface);
   color: var(--ink);
 }
 
@@ -564,7 +565,7 @@ h2 em {
   align-items: flex-start;
   padding: 24px 23px;
   overflow: hidden;
-  background: rgba(236, 232, 241, 0.9);
+  background: var(--content-card-surface);
   color: var(--ink);
 }
 
@@ -2039,10 +2040,6 @@ h2 em {
     min-height: 280px;
   }
 
-  .hero-caption {
-    transform: translateY(-55px);
-  }
-
   .hero-index {
     left: 7%;
   }
@@ -2203,7 +2200,6 @@ h2 em {
 
   .hero-caption {
     font-size: 10px;
-    transform: translateY(-38px);
   }
 
   .hero-index {
