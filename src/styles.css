@@ -238,6 +238,7 @@ h2 em {
   display: block;
   width: 86%;
   height: 100%;
+  align-self: end;
   max-height: 330px;
   object-fit: contain;
   transform: translateY(-22px);
@@ -252,7 +253,7 @@ h2 em {
   letter-spacing: 0.02em;
   line-height: 1.5;
   text-align: center;
-  transform: translateY(-8px);
+  transform: translateY(-18px);
 }
 
 .hero-index {
@@ -652,9 +653,9 @@ h2 em {
   animation-name: tree-branch-draw;
 }
 
-.tree-in-view .tree-stage,
-.tree-in-view .tree-branches path,
-.tree-in-view .tree-leaf {
+.tree-animation-active .tree-stage,
+.tree-animation-active .tree-branches path,
+.tree-animation-active .tree-leaf {
   animation-play-state: running;
 }
 
@@ -829,8 +830,8 @@ h2 em {
   animation-play-state: paused;
 }
 
-.tree-in-view .tree-photo-float,
-.tree-in-view .tree-photo {
+.tree-animation-active .tree-photo-float,
+.tree-animation-active .tree-photo {
   animation-play-state: running;
 }
 
@@ -2202,6 +2203,7 @@ h2 em {
 
   .hero-caption {
     font-size: 10px;
+    transform: translateY(-8px);
   }
 
   .hero-index {

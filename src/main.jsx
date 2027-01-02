@@ -142,24 +142,7 @@ function App() {
   const [reviewLoadError, setReviewLoadError] = React.useState("");
   const [isSubmittingReview, setIsSubmittingReview] = React.useState(false);
   const [contactChannel, setContactChannel] = React.useState("");
-  const [treeInView, setTreeInView] = React.useState(false);
   const contactDialogRef = React.useRef(null);
-  const treeSectionRef = React.useRef(null);
-
-  React.useEffect(() => {
-    const treeSection = treeSectionRef.current;
-    if (!treeSection) return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setTreeInView(entry.isIntersecting);
-      },
-      { threshold: 0.01 },
-    );
-
-    observer.observe(treeSection);
-    return () => observer.disconnect();
-  }, []);
 
   React.useEffect(() => {
     const approvedReviewsQuery = query(
@@ -372,9 +355,8 @@ function App() {
             </section>
 
             <section
-              className={`tree-section${treeInView ? " tree-in-view" : ""}`}
+              className="tree-section tree-animation-active"
               id="community"
-              ref={treeSectionRef}
             >
               <div className="tree-intro">
                 <p className="eyebrow">GROWING TOGETHER</p>
